@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charan Dattu Dosetty | Engineering the Future</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-light: #818CF8;
+            --bg: #FFFFFF;
+            --surface: #F9FAFB;
+            --text-main: #111827;
+            --text-muted: #4B5563;
+            --border: #E5E7EB;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        h1, h2, h3, .nav-logo { font-family: 'Outfit', sans-serif; font-weight: 800; }
+
+        /* Custom Cursor */
+        #cursor-follower {
+            position: fixed; width: 40px; height: 40px; border: 1px solid var(--primary);
+            border-radius: 50%; pointer-events: none; z-index: 9999;
+            transition: transform 0.15s ease-out, background 0.3s;
+            mix-blend-mode: difference;
+        }
+        #cursor-dot {
+            position: fixed; width: 6px; height: 6px; background: var(--primary);
+            border-radius: 50%; pointer-events: none; z-index: 10000;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+
+        /* Navbar */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 100;
+            background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-inner { height: 80px; display: flex; justify-content: space-between; align-items: center; }
+        .nav-logo { font-size: 1.5rem; color: var(--primary); text-decoration: none; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--text-muted); font-weight: 500; font-size: 0.95rem; transition: var(--transition); }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* Section Reveal */
+        .reveal { opacity: 0; transform: translateY(40px); transition: 1s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Hero */
+        .hero { min-height: 100vh; display: flex; align-items: center; position: relative; padding-top: 80px; }
+        .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; width: 100%; }
+        .hero-text { z-index: 1; align-self: center; }
+        .hero-label { 
+            display: inline-block; padding: 0.5rem 1rem; background: #EEF2FF; 
+            color: var(--primary); border-radius: 100px; font-weight: 700; font-size: 0.75rem; 
+            letter-spacing: 1px; margin-bottom: 1.5rem;
+        }
+        .hero h1 { font-size: 5rem; line-height: 1; margin-bottom: 2rem; letter-spacing: -0.04em; }
+        .hero .highlight { color: var(--primary); }
+        .hero p { font-size: 1.25rem; color: var(--text-muted); max-width: 500px; margin-bottom: 3rem; }
+        
+        .cta-group { display: flex; gap: 1rem; }
+        .btn {
+            padding: 1rem 2rem; border-radius: 12px; font-weight: 700; text-decoration: none;
+            transition: var(--transition); display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .btn-filled { background: var(--primary); color: white; box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3); }
+        .btn-filled:hover { transform: translateY(-4px); background: var(--primary-light); }
+        .btn-outline { border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: var(--surface); transform: translateY(-4px); }
+
+        #hero-three-container { width: 100%; height: 600px; position: relative; }
+
+        /* Bento Grid */
+        .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 200px; gap: 1.5rem; margin-top: 4rem; }
+        .bento-item { background: var(--surface); border-radius: 24px; padding: 2rem; border: 1px solid var(--border); transition: var(--transition); position: relative; overflow: hidden; }
+        .bento-item:hover { border-color: var(--primary); background: #FFF; box-shadow: var(--card-shadow); }
+        .span-2 { grid-column: span 2; }
+        .row-2 { grid-row: span 2; }
+
+        .bento-item h3 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        .stat-val { font-size: 3.5rem; font-weight: 800; color: var(--text-main); }
+        .skill-pill { display: inline-block; padding: 0.5rem 1rem; background: white; border: 1px solid var(--border); border-radius: 99px; margin: 0.25rem; font-size: 0.85rem; font-weight: 600; }
+
+        /* Projects */
+        .section-header { text-align: center; margin-bottom: 4rem; }
+        .section-header h2 { font-size: 3rem; letter-spacing: -0.02em; }
+        
+        .project-card { 
+            background: var(--surface); border-radius: 32px; padding: 3rem; 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; border: 1px solid var(--border);
+            margin-bottom: 3rem; transition: var(--transition);
+        }
+        .project-card:hover { transform: scale(1.01); background: white; border-color: var(--primary); }
+        .p-content h3 { font-size: 2rem; margin-bottom: 1.5rem; }
+        .p-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
+        
+        /* Timeline */
+        .timeline { border-left: 2px solid var(--border); margin-left: 1rem; padding-left: 2rem; position: relative; }
+        .t-event { margin-bottom: 3rem; position: relative; }
+        .t-event::before { content: ''; position: absolute; left: -2.75rem; top: 0; width: 1.25rem; height: 1.25rem; background: white; border: 3px solid var(--primary); border-radius: 50%; }
+
+        /* Footer */
+        footer { padding: 4rem 0; border-top: 1px solid var(--border); text-align: center; }
+        .socials { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; }
+        .socials a { font-size: 1.5rem; color: var(--text-muted); transition: var(--transition); }
+        .socials a:hover { color: var(--primary); transform: translateY(-4px); }
+
+        @media (max-width: 968px) {
+            .hero-grid, .project-card { grid-template-columns: 1fr; text-align: center; }
+            .hero h1 { font-size: 3.5rem; }
+            .cta-group { justify-content: center; }
+            .bento-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
+            .span-2 { grid-column: span 1; }
+            .hero-text { order: 2; }
+            #hero-three-container { order: 1; height: 400px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div id="cursor-follower"></div>
+    <div id="cursor-dot"></div>
+
+    <nav>
+        <div class="container nav-inner">
+            <a href="#" class="nav-logo">CD.</a>
+            <ul class="nav-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#skills">Stack</a></li>
+                <li><a href="#projects">Work</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <a href="#" class="btn btn-filled" style="padding: 0.6rem 1.2rem; font-size: 0.85rem;">Résumé</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero container">
+            <div class="hero-text reveal">
+                <span class="hero-label">AVAILABLE FOR OPPORTUNITIES</span>
+                <h1>Dosetty<br><span class="highlight" style="white-space: nowrap;">Charan Dattu.</span></h1>
+                <p>Full Stack Developer (MERN) & AI Enthusiast dedicated to building high-performance platforms that solve real connectivity gaps.</p>
+                <div class="cta-group">
+                    <a href="#projects" class="btn btn-filled">Explore Work</a>
+                    <a href="#contact" class="btn btn-outline">Say Hello 👋</a>
+                </div>
+            </div>
+            <div id="hero-three-container"></div>
+        </section>
+
+        <section id="about" class="container reveal">
+            <div class="section-header">
+                <h2 style="font-size: 4.5rem; line-height: 1; letter-spacing: -0.05em;">Driven by <span class="highlight">Impact.</span></h2>
+            </div>
+            
+            <div class="bento-grid">
+                <div class="bento-item span-2">
+                    <h3>Focus</h3>
+                    <p style="font-size: 1.2rem; font-weight: 500;">Currently pursuing B.Tech CSE (AI & ML) at Mohan Babu University. Bridging the gap between scalable backends and intelligent interfaces.</p>
+                </div>
+                <div class="bento-item">
+                    <h3>Grade</h3>
+                    <div class="stat-val">9.2+</div>
+                    <p style="font-weight: 600;">Cumulative CGPA</p>
+                </div>
+                <div class="bento-item">
+                    <h3>Problem Solving</h3>
+                    <div class="stat-val">80+</div>
+                    <p style="font-weight: 600;">LeetCode Problems</p>
+                </div>
+                <div class="bento-item span-2 row-2" id="skills">
+                    <h3>Tech Stack</h3>
+                    <div style="margin-top: 1rem;">
+                        <span class="skill-pill">React.js</span> <span class="skill-pill">Node.js</span>
+                        <span class="skill-pill">MongoDB</span> <span class="skill-pill">Express.js</span>
+                        <span class="skill-pill">Java</span> <span class="skill-pill">JavaScript</span>
+                        <span class="skill-pill">REST APIs</span> <span class="skill-pill">MySQL</span>
+                        <span class="skill-pill">Git</span> <span class="skill-pill">Postman</span>
+                    </div>
+                    <p style="margin-top: 2rem; color: var(--text-muted);">Specialized in MERN stack development with a deep interest in Generative AI and NLP integration.</p>
+                </div>
+                <div class="bento-item">
+                    <h3>Wins</h3>
+                    <div class="stat-val">2</div>
+                    <p style="font-weight: 600;">Hackathon Championships</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects" class="container reveal" style="padding-top: 10rem;">
+            <div class="section-header">
+                <h2>Featured Work</h2>
+            </div>
+            
+            <div class="project-card" style="grid-template-columns: 1fr;">
+                <div class="p-content">
+                    <span class="hero-label">CASE STUDY</span>
+                    <h3>CitizenCare AI <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 400; margin-left: 1rem;">(MERN Stack | AI Integration)</span></h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                        <ul style="list-style: none; color: var(--text-muted);">
+                            <li style="margin-bottom: 1rem; position: relative; padding-left: 1.5rem;"><i class='bx bxs-check-circle' style="position: absolute; left: 0; top: 4px; color: var(--primary);"></i> Built a scalable AI-driven civic engagement platform to enhance citizen-government interaction and service transparency.</li>
+                            <li style="margin-bottom: 1rem; position: relative; padding-left: 1.5rem;"><i class='bx bxs-check-circle' style="position: absolute; left: 0; top: 4px; color: var(--primary);"></i> Leveraged Natural Language Processing (NLP) to interpret user complaints and automate grievance routing, improving efficiency.</li>
+                            <li style="margin-bottom: 1rem; position: relative; padding-left: 1.5rem;"><i class='bx bxs-check-circle' style="position: absolute; left: 0; top: 4px; color: var(--primary);"></i> Implemented AI-based analytics to detect patterns in complaints and support proactive issue resolution.</li>
+                        </ul>
+                        <ul style="list-style: none; color: var(--text-muted);">
+                            <li style="margin-bottom: 1rem; position: relative; padding-left: 1.5rem;"><i class='bx bxs-check-circle' style="position: absolute; left: 0; top: 4px; color: var(--primary);"></i> Designed interactive dashboards for real-time monitoring of complaints, response times, and system performance.</li>
+                            <li style="margin-bottom: 1rem; position: relative; padding-left: 1.5rem;"><i class='bx bxs-check-circle' style="position: absolute; left: 0; top: 4px; color: var(--primary);"></i> Integrated chatbot-based support system for instant query resolution and improved accessibility.</li>
+                            <li style="margin-bottom: 1rem; position: relative; padding-left: 1.5rem;"><i class='bx bxs-check-circle' style="position: absolute; left: 0; top: 4px; color: var(--primary);"></i> Ensured secure and role-based system architecture for managing citizen data and administrative workflows.</li>
+                        </ul>
+                    </div>
+                    <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div class="p-tags">
+                            <span class="skill-pill">MERN Stack</span>
+                            <span class="skill-pill">NLP</span>
+                            <span class="skill-pill">AI</span>
+                            <span class="skill-pill">REST APIs</span>
+                            <span class="skill-pill">MongoDB</span>
+                        </div>
+                        <a href="https://citizencareai.onrender.com/" target="_blank" class="btn btn-filled" style="font-size: 0.9rem;">Live Demo <i class='bx bx-link-external'></i></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="hackathons" class="container reveal">
+            <div class="section-header">
+                <h2>Milestones</h2>
+            </div>
+            <div class="timeline">
+                <div class="t-event">
+                    <h3 style="color: var(--primary);">AIX Anantapur — Winner</h3>
+                    <p style="font-weight: 600;">National Level Police Hackathon</p>
+                    <p style="margin-top: 1rem; color: var(--text-muted); border-left: 3px solid #EEF2FF; padding-left: 1rem;">Awarded Special Recognition by DSP Anantapur for "Outstanding Contribution to Civic Tech Architecture".</p>
+                </div>
+                <div class="t-event">
+                    <h3 style="color: var(--primary);">Cynosure Hackathon — Finalist</h3>
+                    <p style="font-weight: 600;">National Level Technical Challenge</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="container reveal" style="text-align: center; padding-bottom: 10rem;">
+            <div style="background: var(--surface); padding: 5rem; border-radius: 40px; border: 1px solid var(--border);">
+                <h2 style="font-size: 4rem; letter-spacing: -0.04em;">Talk <span class="highlight">Strategy?</span></h2>
+                <p style="margin: 2rem 0; font-size: 1.25rem;">Open for internships, freelance collaborate, or just a coffee chat about AI.</p>
+                <div class="cta-group" style="justify-content: center;">
+                    <a href="mailto:charandattu08@gmail.com" class="btn btn-filled">Send Email</a>
+                    <a href="https://linkedin.com/in/charan-dattu" target="_blank" class="btn btn-outline">LinkedIn</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="socials">
+                <a href="https://github.com/charanroyal00" target="_blank"><i class='bx bxl-github'></i></a>
+                <a href="https://linkedin.com/in/charan-dattu" target="_blank"><i class='bx bxl-linkedin-square'></i></a>
+                <a href="https://leetcode.com/u/Dathu_charan/" target="_blank"><i class='bx bx-code-alt'></i></a>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">&copy; 2024 Charan Dattu Dosetty. Handcrafted with obsession.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Custom Cursor trailing logic
+        const follower = document.getElementById('cursor-follower');
+        const dot = document.getElementById('cursor-dot');
+        let cursorX = 0, cursorY = 0;
+        let followerX = 0, followerY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            cursorX = e.clientX;
+            cursorY = e.clientY;
+            dot.style.transform = `translate(${cursorX - 3}px, ${cursorY - 3}px)`;
+        });
+
+        function animateCursor() {
+            followerX += (cursorX - followerX) * 0.1;
+            followerY += (cursorY - followerY) * 0.1;
+            follower.style.transform = `translate(${followerX - 20}px, ${followerY - 20}px)`;
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Three.js Neural Network Animation
+        const container = document.getElementById('hero-three-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.appendChild(renderer.domElement);
+
+        camera.position.z = 20;
+
+        const points = [];
+        const geometry = new THREE.BufferGeometry();
+        const count = 60;
+        const positions = new Float32Array(count * 3);
+        const velocities = [];
+
+        for (let i = 0; i < count; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 40;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 40;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 40;
+            velocities.push(new THREE.Vector3((Math.random() - 0.5) * 0.05, (Math.random() - 0.5) * 0.05, (Math.random() - 0.5) * 0.05));
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const material = new THREE.PointsMaterial({ color: 0x4F46E5, size: 0.15 });
+        const pointCloud = new THREE.Points(geometry, material);
+        scene.add(pointCloud);
+
+        // Lines for connections
+        const lineMaterial = new THREE.LineBasicMaterial({ color: 0x4F46E5, transparent: true, opacity: 0.1 });
+        let lines;
+
+        const mouse = new THREE.Vector2();
+        document.addEventListener('mousemove', (e) => {
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        function updateLines() {
+            if (lines) scene.remove(lines);
+            const linePositions = [];
+            const pos = geometry.attributes.position.array;
+            
+            for (let i = 0; i < count; i++) {
+                for (let j = i + 1; j < count; j++) {
+                    const dx = pos[i * 3] - pos[j * 3];
+                    const dy = pos[i * 3 + 1] - pos[j * 3 + 1];
+                    const dz = pos[i * 3 + 2] - pos[j * 3 + 2];
+                    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    
+                    if (dist < 10) {
+                        linePositions.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+                        linePositions.push(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2]);
+                    }
+                }
+            }
+            const lineGeometry = new THREE.BufferGeometry();
+            lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+            lines = new THREE.LineSegments(lineGeometry, lineMaterial);
+            scene.add(lines);
+        }
+
+        function animateThree() {
+            requestAnimationFrame(animateThree);
+            const pos = geometry.attributes.position.array;
+            for (let i = 0; i < count; i++) {
+                pos[i * 3] += velocities[i].x;
+                pos[i * 3 + 1] += velocities[i].y;
+                pos[i * 3 + 2] += velocities[i].z;
+
+                // Bounce boundaries
+                if (Math.abs(pos[i * 3]) > 20) velocities[i].x *= -1;
+                if (Math.abs(pos[i * 3 + 1]) > 20) velocities[i].y *= -1;
+                if (Math.abs(pos[i * 3 + 2]) > 20) velocities[i].z *= -1;
+
+                // Mouse interaction
+                const dx = pos[i * 3] - mouse.x * 20;
+                const dy = pos[i * 3 + 1] - mouse.y * 20;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 5) {
+                    pos[i * 3] += dx * 0.01;
+                    pos[i * 3 + 1] += dy * 0.01;
+                }
+            }
+            geometry.attributes.position.needsUpdate = true;
+            updateLines();
+            scene.rotation.y += 0.001;
+            renderer.render(scene, camera);
+        }
+        animateThree();
+
+        // Reveal animations
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+    </script>
+</body>
+</html>
